@@ -454,5 +454,58 @@ p {
   }
 }
 @media (max-width: 380px) {
-  #lanes:has(:nth-child(4)) .lane b { font-size: 11px; margin-inline: 2px }
+  #lanes:has(:nth-child(4)) .lane b {
+    font-size: 11px;
+    margin-inline: 2px;
+  }
+}
+.laneName {
+  font-size: 12px;
+  font-weight: 900;
+  background: #133247;
+  color: #fff0b6;
+  line-height: 21px;
+}
+.ticket {
+  position: relative;
+}
+.ticket b {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  font-size: 12px;
+  line-height: 17px;
+  width: 17px;
+  border-radius: 5px;
+  background: #ffcf61;
+  color: #123445;
+  box-shadow: 0 1px 3px #18365266;
+}
+#choices.map strong {
+  grid-column: 1/-1;
+  text-align: left;
+  padding: 6px 0;
+  color: #14656c;
+}
+#choices.map button[aria-current] {
+  outline: 3px solid #ef8b42;
+}
+#choices.map button {
+  font-size: 14px;
+}
+#choices.map button:last-child {
+  position: sticky;
+  bottom: 0;
+  background: #123445;
+}
+dialog:has(.map) {
+  max-height: 88svh;
+}
+@media (max-width: 355px) {
+  .laneName {
+    font-size: 10px;
+  }
+  #choices.map {
+    gap: 6px;
+  }
 }

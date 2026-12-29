@@ -56,6 +56,19 @@ try {
   )
     state = old;
 } catch {}
+const letters = 'ABCD';
+const chapters = ['Reserverte felt', 'Korte felt', 'Veksellasting', 'Meisterprøva'];
+function rules(v) {
+  return [
+    v.fixed ? 'Bokstaven på ein billett viser kva felt bilen må bruke. Spar plass til han.' : '',
+    v.limits ? 'Maks 2 betyr at berre bil og varebil får køyre inn der.' : '',
+    v.swap ? 'Byt felt etter kvar bil. Feltet du nett brukte, er stengt i eitt trekk.' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+state.gold = Array.isArray(state.gold) ? state.gold : [];
+state.usedHint = !!state.usedHint;
 const level = () => voyages[state.index];
 let busy = false,
   offline = false;
@@ -87,13 +100,13 @@ function modal(tag, title, body, items, map = false) {
 }
 function openMap() {
   const options = voyages.map((v, i) => [
-    i + 1 + (state.done.includes(i) ? ' ✓' : ''),
-    i === 0 || state.done.includes(i - 1) ? () => choose(i) : null,
+    i + 1 + (state.gold.includes(i) ? ' ★' : state.done.includes(i) ? ' ✓' : ''),
+    i === 0 || i === 24 || state.done.includes(i - 1) ? () => choose(i) : null,
   ]);
   modal(
     'NORDFJORD',
     'Vel tur',
-    'Fullfør ein tur for å opne den neste.',
+    'Start på tur 1 eller 25. ★ krev ein tur utan hint eller angre.',
     [
       ...options,
       [
@@ -105,12 +118,28 @@ function openMap() {
     ],
     true,
   );
+  const grid = $('choices'),
+    buttons = [...grid.children];
+  for (const [i, name] of [
+    [0, 'Grunnturar'],
+    [24, chapters[0]],
+    [30, chapters[1]],
+    [36, chapters[2]],
+    [42, chapters[3]],
+  ]) {
+    const h = document.createElement('strong');
+    h.textContent = name;
+    grid.insertBefore(h, buttons[i]);
+  }
+  buttons[state.index].setAttribute('aria-current', 'step');
+  buttons[state.index].scrollIntoView({ block: 'nearest' });
 }
 function choose(i) {
   const run = () => {
     state.index = i;
     state.moves = [];
     state.fixes = 0;
+    state.usedHint = false;
     save();
     render();
     intro();
@@ -128,15 +157,18 @@ function intro() {
   modal(
     'TUR ' + (state.index + 1) + ' AV ' + voyages.length,
     route.join(' → '),
-    state.moves.length
-      ? 'Du har parkert ' + state.moves.length + ' av ' + queue.length + '. Køen ventar.'
-      : !state.index
-        ? 'Få alle tre køyretøya om bord. Bussen står først og treng tre plassar. Trykk på det gule feltet med fire ledige plassar.'
-        : 'Få alle ' +
-          queue.length +
-          ' køyretøya om bord i kørekkjefølgje. Dei grå bilane er allereie parkerte.',
+    state.index >= 24
+      ? chapters[Math.floor((state.index - 24) / 6)] + ' · ' + rules(level())
+      : state.moves.length
+        ? 'Du har parkert ' + state.moves.length + ' av ' + queue.length + '. Køen ventar.'
+        : !state.index
+          ? 'Få alle tre køyretøya om bord. Bussen står først og treng tre plassar. Trykk på det gule feltet med fire ledige plassar.'
+          : 'Få alle ' +
+            queue.length +
+            ' køyretøya om bord i kørekkjefølgje. Dei grå bilane er allereie parkerte.',
     [
       [state.moves.length ? 'Hald fram' : 'Start tur ' + (state.index + 1), () => {}],
+      ...(state.index < 24 ? [['Prøv utfordringane · Tur 25', () => choose(24)]] : []),
       ['Vel tur', openMap],
     ],
   );
@@ -153,9 +185,19 @@ function render(arrival = false) {
   $('lanes').replaceChildren();
   v.lanes.forEach((capacity, i) => {
     const b = document.createElement('button');
-    const ok = free[i] >= size;
+    const why = reason(v, free, k, state.moves.at(-1), i);
+    const ok = !!size && !why;
     b.className = 'lane' + (ok ? '' : ' closed');
-    b.setAttribute('aria-label', 'Felt ' + (i + 1) + ', ' + spaces(free[i]) + ' ledig');
+    b.setAttribute(
+      'aria-label',
+      'Felt ' +
+        (i + 1) +
+        ', ' +
+        spaces(free[i]) +
+        ' ledig. ' +
+        (state.index >= 24 ? letters[i] + '. ' : '') +
+        why,
+    );
     const track = document.createElement('div');
     track.className = 'track';
     track.innerHTML = '<span>·</span>'.repeat(height);
@@ -172,11 +214,18 @@ function render(arrival = false) {
     state.moves.forEach((lane, j) => {
       if (lane === i) park(v.queue[j], false, j === k - 1);
     });
+    if (state.index >= 24) {
+      const top = document.createElement('div');
+      top.className = 'laneName';
+      top.textContent = letters[i] + (v.limits?.[i] === 2 ? ' · Maks 2' : '');
+      b.append(top);
+    }
     b.append(track);
     const label = document.createElement('b');
     label.textContent = free[i]
       ? (ok ? '↑ ' : '') + free[i] + ' ledig' + (free[i] === 1 ? '' : 'e')
       : 'Fullt';
+    if (free[i] && v.swap && state.moves.at(-1) === i) label.textContent = 'Vent · ' + free[i];
     b.append(label);
     b.onclick = () => load(i);
     $('lanes').append(b);
@@ -194,21 +243,32 @@ function render(arrival = false) {
       n +
       '</div>';
     if (j === 0) card.lastChild.textContent = names[n] + ' · ' + spaces(n);
+    const reserved = v.fixed?.[j + k];
+    if (reserved != null) {
+      const badge = document.createElement('b');
+      badge.textContent = letters[reserved];
+      badge.setAttribute('aria-label', 'Berre felt ' + letters[reserved]);
+      card.append(badge);
+    }
     $('line').append(card);
   });
   $('guide').textContent = !size
     ? 'Alle er om bord!'
-    : !free.some((f) => f >= size)
-      ? 'Ikkje nok plass. Angre eller be om hint.'
-      : k === 0 && state.index === 0
-        ? 'Trykk på «4 ledige» for å parkere bussen.'
-        : 'Vel felt for ' +
-          ['', 'bilen', 'varebilen', 'bussen', 'vogntoget'][size] +
-          ' · ' +
-          spaces(size);
+    : !free.some((f, i) => step(v, free, k, state.moves.at(-1), i))
+      ? 'Ingen felt passar. Angre eller be om hint.'
+      : v.fixed?.[k] != null
+        ? 'Køyr til felt ' + letters[v.fixed[k]] + ' · ' + spaces(size)
+        : v.swap && k
+          ? 'Byt felt · ' + spaces(size) + ' · ' + letters[state.moves.at(-1)] + ' ventar'
+          : k === 0 && state.index === 0
+            ? 'Trykk på «4 ledige» for å parkere bussen.'
+            : 'Vel felt for ' +
+              ['', 'bilen', 'varebilen', 'bussen', 'vogntoget'][size] +
+              ' · ' +
+              spaces(size);
   $('undo').disabled = !k;
   $('foot').textContent =
-    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.1 · Alfa') +
+    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.2 · Alfa') +
     '　·　' +
     state.done.length +
     ' av ' +
@@ -221,8 +281,9 @@ function load(i) {
     size = v.queue[state.moves.length],
     free = replay(v, state.moves);
   if (!size) return;
-  if (free[i] < size) {
-    $('guide').textContent = 'Treng ' + spaces(size) + '. Her er det berre ' + free[i] + ' ledige.';
+  const why = reason(v, free, state.moves.length, state.moves.at(-1), i);
+  if (why) {
+    $('guide').textContent = why;
     return;
   }
   state.moves.push(i);
@@ -241,6 +302,8 @@ function finish() {
   busy = false;
   $('ferry').classList.remove('sail');
   const i = state.index;
+
+  if (!state.fixes && !state.usedHint && !state.gold.includes(i)) state.gold.push(i);
   if (!state.done.includes(i)) state.done.push(i);
   save();
   const next = i + 1 < voyages.length;
@@ -251,7 +314,9 @@ function finish() {
       ' køyretøy om bord. ' +
       (state.fixes
         ? 'Du angra ' + state.fixes + ' gong' + (state.fixes > 1 ? 'er.' : '.')
-        : 'Perfekt på første forsøk!'),
+        : state.usedHint
+          ? 'Prøv utan hint for å få stjerne.'
+          : '★ Utan hint eller angre!'),
     [
       ...(next ? [['Neste tur →', () => choose(i + 1)]] : []),
       ['Spel om att', () => choose(i)],
@@ -274,7 +339,8 @@ $('help').onclick = () => {
     modal(
       'SPELEREGLAR',
       'Slik lastar du',
-      'Les køen frå venstre. Talet under kvar bil er lengda. Trykk på eit felt med nok ledig plass. Du kan ikkje byte rekkjefølgje. Spar lange felt til bussar og vogntog. Angre så ofte du vil.',
+      rules(level()) +
+        ' Les køen frå venstre. Talet under kvar bil er lengda. Trykk på eit felt med nok ledig plass. Du kan ikkje byte rekkjefølgje. Spar lange felt til bussar og vogntog. Angre så ofte du vil. ★ krev ein tur utan hint eller angre.',
       [['Tilbake til ferja', () => {}]],
     );
 };
@@ -288,6 +354,8 @@ $('undo').onclick = () => {
 };
 $('hint').onclick = () => {
   if (busy) return;
+  state.usedHint = true;
+  save();
   const tip = hint(level(), state.moves);
   if (tip.undo) {
     $('guide').textContent = 'Angre ' + tip.undo + ' trekk for å få plass til alle.';
@@ -295,7 +363,10 @@ $('hint').onclick = () => {
   }
   render();
   $('lanes').children[tip.lane].classList.add('tip');
-  $('guide').textContent = 'Vel felt ' + (tip.lane + 1) + ' frå venstre.';
+  $('guide').textContent =
+    state.index >= 24
+      ? 'Vel felt ' + letters[tip.lane] + '.'
+      : 'Vel felt ' + (tip.lane + 1) + ' frå venstre.';
 };
 render();
 intro();
