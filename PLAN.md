@@ -5,10 +5,15 @@
 - [x] A1 Lasting, rotasjon, ekspressrad, poeng og sluttvilkår.
 - [x] A2 Startmeny, angre, lokal lagring og kai som veks.
 
-## 0.1.1 · Speltest
+## 0.1.1 · Ny ferjeprototype
 
-- [ ] B1 Kontroller første lasting på fysisk Android og iPhone. Noter feiltrykk og om prikken blir forstått.
-- [ ] B2 Test dra og slepp som alternativ til trykk, med synleg plassering ovanfor fingeren.
+- [x] D1 Parker køen med eitt trykk per køyretøy. Verifiser 24 turar, hint og angre.
+- [x] D2 Kontroller start, omlasting, siger og neste tur på mobilbreidde i Chromium.
+
+## Speltest
+
+- [ ] B1 Kontroller første lasting på fysisk Android og iPhone. Noter feiltrykk og om spelarane forstår køen og feltlengdene.
+- [ ] B2 Test dra og slepp som alternativ til trykk, av første bil utan å hoppe over køen.
 - [ ] B3 Mål kor ofte ein går tom for plass ved ulike lastesekvensar. Juster progresjonen etter speltest.
 
 ## 0.2 · Fleire oppdrag
@@ -20,3 +25,6 @@
 ## Arbeidslogg
 
 Codex · A1 og A2 · Fem regeltestar. Chromium med mobilvising, omlasting, angre og simulert fullføring. Neste steg er B1.
+
+Codex · redesign · START D1. Ny spelkjerne med bilkø, ferjedekk og avgangar. Den gamle prototypen ligg i Git-historikken.
+Codex · redesign · D1 og D2 verifiserte. 27 regeltestar og Chromium ved 320×568, 390×844 og 1366×768. Neste steg er fysisk speltest B1.

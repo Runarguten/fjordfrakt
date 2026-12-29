@@ -1,256 +1,301 @@
 const $ = (id) => document.getElementById(id);
 const dialog = document.querySelector('dialog');
-const key = 'fjordfrakt.v1';
-let data = { best: 0, trips: 0, round: null, previous: null };
+const names = ['', 'Bil', 'Varebil', 'Buss', 'Vogntog'];
+const key = 'fjordfrakt.ferry.v1';
+const spaces = (n) => (n === 1 ? '1 plass' : n + ' plassar');
+function vehicle(size, side = false, parked = false) {
+  const color = parked ? '#acbfca' : ['', '#ff6840', '#47d9b3', '#ffc440', '#6bafff'][size];
+  const h = 60 * size;
+  const windows = Array.from(
+    { length: size * 2 },
+    (_, i) => '<path d="M7 ' + (27 + i * 22) + 'h5v17H7zm25 0h5v17h-5z"/>',
+  ).join('');
+  const body =
+    '<rect x="3" y="1" width="38" height="' +
+    (h - 2) +
+    '" rx="9" fill="' +
+    color +
+    '" stroke="#142f3c" stroke-width="2"/><path fill="#fffdcf" d="M8 5h7v4H8zm21 0h7v4h-7z"/><path fill="#17384b" d="M9 14Q22 10 35 14L37 24H7Z"/><path fill="#acf4f9" opacity=".6" d="M12 15h9l-6 7H9z"/><g fill="#14374a">' +
+    (size === 1
+      ? '<path d="M9 41H35L34 49H10ZM7 27h3v12H7zm27 0h3v12h-3z"/>'
+      : size === 3
+        ? windows
+        : '<rect x="6" y="29" width="32" height="' +
+          (h - 34) +
+          '" rx="4" fill="#ffffff54" stroke="#133b4b44"/><path stroke="#14374a40" stroke-width="2" d="M14 36V' +
+          (h - 14) +
+          'M22 36V' +
+          (h - 14) +
+          'M30 36V' +
+          (h - 14) +
+          '"/>') +
+    '</g><path fill="#b93730" d="M8 ' +
+    (h - 8) +
+    'h8v4H8zm20 0h8v4h-8z"/>';
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 ' +
+    (side ? h + ' 44' : '44 ' + h) +
+    '"><g transform="' +
+    (side ? 'translate(' + h + ' 0) rotate(90)' : '') +
+    '">' +
+    body +
+    '</g></svg>'
+  );
+}
+let state = { index: 0, moves: [], done: [], fixes: 0 };
 try {
-  const saved = JSON.parse(localStorage.getItem(key));
-  if (saved?.round?.grid?.length === 36) data = saved;
+  const old = JSON.parse(localStorage.getItem(key));
+  if (
+    old &&
+    Number.isInteger(old.index) &&
+    voyages[old.index] &&
+    Array.isArray(old.moves) &&
+    replay(voyages[old.index], old.moves) &&
+    Array.isArray(old.done) &&
+    old.done.every((i) => Number.isInteger(i) && voyages[i])
+  )
+    state = old;
 } catch {}
-let slot = 0,
-  turns = 0,
-  anchor = null,
-  notice = '',
-  temporary = false;
-const shapeAt = (i) => {
-  let shape = shapes[data.round.hand[i]];
-  if (i === slot) for (let j = 0; j < turns; j++) shape = rotate(shape);
-  return shape;
-};
+const level = () => voyages[state.index];
+let busy = false,
+  offline = false;
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify(data));
+    localStorage.setItem(key, JSON.stringify(state));
   } catch {
-    temporary = true;
+    offline = true;
   }
 }
-function modal(title, body, options) {
-  dialog.querySelector('h2').textContent = title;
+function modal(tag, title, body, items, map = false) {
+  $('tag').textContent = tag;
+  $('title').textContent = title;
   dialog.querySelector('p').textContent = body;
-  $('actions').replaceChildren();
-  for (const [label, action] of options) {
+  const area = $('choices');
+  area.className = map ? 'map' : '';
+  area.replaceChildren();
+  for (const [label, action] of items) {
     const b = document.createElement('button');
     b.textContent = label;
+    b.disabled = !action;
     b.onclick = () => {
       dialog.close();
       action();
     };
-    $('actions').append(b);
+    area.append(b);
   }
   dialog.showModal();
 }
-dialog.oncancel = (e) => {
-  e.preventDefault();
-  dialog.close();
-  if (!data.round) home();
-  else resume();
-};
-function home() {
-  const options = [];
-  if (data.round) options.push(['Spel vidare', resume]);
-  options.push(
+function openMap() {
+  const options = voyages.map((v, i) => [
+    i + 1 + (state.done.includes(i) ? ' ✓' : ''),
+    i === 0 || state.done.includes(i - 1) ? () => choose(i) : null,
+  ]);
+  modal(
+    'NORDFJORD',
+    'Vel tur',
+    'Fullfør ein tur for å opne den neste.',
     [
-      'Ny avgang',
-      () =>
-        data.round?.moves
-          ? modal(
-              'Ny avgang?',
-              'Den påbyrja turen blir avslutta. Rekorden og kaia blir verande.',
-              [
-                ['Hald fram', resume],
-                ['Start på nytt', fresh],
-              ],
-            )
-          : fresh(),
-    ],
-    ['Slik spelar du', () => help(home)],
-  );
-  modal(
-    'Fjordfrakt',
-    'Pakk ferja mellom Anda og Lote. Lever seks lass før dekket blir fullt. ' +
-      progress(),
-    options,
-  );
-}
-function progress() {
-  return data.trips === 0
-    ? 'Første tur gir deg naust på kaia.'
-    : data.trips < 3
-      ? 'Fyr etter tre turar · ' + data.trips + '/3'
-      : 'Kaia er utbygd · ' + data.trips + ' turar';
-}
-function help(back) {
-  modal(
-    'Slik spelar du',
-    'Vel ei last. Den kvite prikken viser kva rute du skal trykkje på. Snu ved behov og stadfest med «Last om bord». Ei full rad eller kolonne blir lossa og gir eitt lass. Gullrada gir to og flyttar seg etter tre trekk. Fleire lass i same trekk gir ekstra poeng.',
-    [['Tilbake', back]],
-  );
-}
-function fresh() {
-  data.round = start(Math.floor(Math.random() * 2 ** 32));
-  data.previous = null;
-  save();
-  resume();
-}
-function resume() {
-  slot = turns = 0;
-  anchor = null;
-  notice = '';
-  draw();
-  if (stuck(data.round)) blocked();
-}
-function blocked() {
-  modal(
-    'Fullt dekk',
-    'Ingen av lastene passar, sjølv etter rotering. Du fekk ' +
-      data.round.points +
-      ' poeng.',
-    [
-      ...(data.previous ? [['Angre siste trekk', undo]] : []),
-      ['Ny avgang', fresh],
-    ],
-  );
-}
-function undo() {
-  if (!data.previous) return;
-  data.round = data.previous;
-  data.previous = null;
-  save();
-  resume();
-}
-function draw() {
-  const s = data.round || start();
-  $('port').style.display = data.trips ? '' : 'none';
-  $('light').style.display = data.trips >= 3 ? '' : 'none';
-  $('route').textContent = data.trips % 2 ? 'Lote → Anda' : 'Anda → Lote';
-  $('cargo').textContent = s.units + ' / 6 lass';
-  $('score').textContent = s.points + ' p';
-  $('best').textContent =
-    (temporary ? 'Utan lagring' : 'Rekord ' + data.best) +
-    ' · ' +
-    data.trips +
-    ' turar';
-  $('deck').replaceChildren();
-  const footprint = anchor === null ? null : fit(s.grid, shapeAt(slot), anchor);
-  s.grid.forEach((value, i) => {
-    const b = document.createElement('button');
-    const gold = Math.floor(i / 6) === express(s);
-    if (gold) b.className = 'express';
-    const ghost = footprint?.includes(i);
-    b.setAttribute(
-      'aria-label',
-      'Rad ' +
-        (1 + Math.floor(i / 6)) +
-        ', plass ' +
-        ((i % 6) + 1) +
-        (gold ? ', ekspress' : '') +
-        (value ? ', lasta' : ghost ? ', vald' : ''),
-    );
-    if (value || ghost)
-      b.innerHTML =
-        '<i class="c' +
-        (value || slot + 1) +
-        (ghost ? ' ghost' : '') +
-        '"></i>';
-    if (i === anchor) b.classList.add('anchor');
-    b.onclick = () => {
-      anchor = i;
-      notice = '';
-      draw();
-      $('deck').children[i].focus({ preventScroll: true });
-    };
-    $('deck').append(b);
-  });
-  $('message').textContent =
-    anchor !== null && !footprint
-      ? 'Lasten passar ikkje her. Snu eller vel ei ny rute.'
-      : notice ||
-        (!s.moves && slot === 0 && !turns && anchor === null
-          ? 'Trykk på første ledige rute i gullrada.'
-          : 'Gullrad ×2 · flyttar seg om ' + (3 - (s.moves % 3)) + ' trekk');
-  $('hand').replaceChildren();
-  s.hand.forEach((id, i) => {
-    const b = document.createElement('button');
-    b.setAttribute('aria-pressed', slot === i);
-    let shape = shapes[id];
-    if (data.round) shape = shapeAt(i);
-    b.setAttribute(
-      'aria-label',
-      'Last ' + (i + 1) + ', ' + shape.length + ' kasser',
-    );
-    const left = Math.min(...shape.map((p) => p[0]));
-    for (const [x, y] of shape)
-      b.innerHTML +=
-        '<i class="c' +
-        (i + 1) +
-        '" style="grid-area:' +
-        (y + 1) +
-        '/' +
-        (x - left + 1) +
-        '"></i>';
-    b.onclick = () => {
-      slot = i;
-      turns = 0;
-      notice = '';
-      draw();
-    };
-    $('hand').append(b);
-  });
-  $('load').disabled = !footprint;
-  $('undo').disabled = !data.previous;
-}
-$('load').onclick = () => {
-  const before = data.round,
-    next = place(before, slot, turns, anchor);
-  if (!next) return;
-  data.previous = before;
-  data.round = next;
-  data.best = Math.max(data.best, next.points);
-  const delivered = next.units - before.units;
-  notice = delivered
-    ? 'Levert ' +
-      delivered +
-      ' lass · +' +
-      (next.points - before.points) +
-      ' poeng'
-    : '';
-  turns = 0;
-  anchor = null;
-  if (next.units >= 6) {
-    data.trips++;
-    data.previous = null;
-    data.round = null;
-    save();
-    draw();
-    modal(
-      'Vel i hamn!',
-      next.points +
-        ' poeng på ' +
-        next.moves +
-        ' trekk. ' +
-        (data.trips === 1
-          ? 'Nye naust på kaia! '
-          : data.trips === 3
-            ? 'Fyret er tent! '
-            : '') +
-        progress(),
+      ...options,
       [
-        ['Neste avgang', fresh],
-        ['Meny', home],
+        'Tilbake',
+        () => {
+          if (state.moves.length === level().queue.length) finish();
+        },
       ],
-    );
-  } else {
+    ],
+    true,
+  );
+}
+function choose(i) {
+  const run = () => {
+    state.index = i;
+    state.moves = [];
+    state.fixes = 0;
     save();
-    draw();
-    if (stuck(next)) blocked();
+    render();
+    intro();
+  };
+  if (state.moves.length && state.moves.length < level().queue.length && i !== state.index)
+    modal('BYT TUR', 'Forlate køen?', 'Denne lastinga blir nullstilt. Fullførte turar er trygge.', [
+      ['Hald fram', () => {}],
+      ['Byt tur', run],
+    ]);
+  else if (i !== state.index || state.moves.length === level().queue.length) run();
+}
+function intro() {
+  const { route, queue } = level();
+  if (state.moves.length === queue.length) return finish();
+  modal(
+    'TUR ' + (state.index + 1) + ' AV ' + voyages.length,
+    route.join(' → '),
+    state.moves.length
+      ? 'Du har parkert ' + state.moves.length + ' av ' + queue.length + '. Køen ventar.'
+      : !state.index
+        ? 'Få alle tre køyretøya om bord. Bussen står først og treng tre plassar. Trykk på det gule feltet med fire ledige plassar.'
+        : 'Få alle ' +
+          queue.length +
+          ' køyretøya om bord i kørekkjefølgje. Dei grå bilane er allereie parkerte.',
+    [
+      [state.moves.length ? 'Hald fram' : 'Start tur ' + (state.index + 1), () => {}],
+      ['Vel tur', openMap],
+    ],
+  );
+}
+function render(arrival = false) {
+  const v = level(),
+    k = state.moves.length,
+    size = v.queue[k];
+  const free = replay(v, state.moves),
+    height = Math.max(...v.lanes);
+  $('route').textContent = 'Tur ' + (state.index + 1) + '  ·  ' + v.route.join(' → ');
+  $('ferry').style.setProperty('--width', v.lanes.length * 88 + 42 + 'px');
+  $('lanes').style.setProperty('--n', height);
+  $('lanes').replaceChildren();
+  v.lanes.forEach((capacity, i) => {
+    const b = document.createElement('button');
+    const ok = free[i] >= size;
+    b.className = 'lane' + (ok ? '' : ' closed');
+    b.setAttribute('aria-label', 'Felt ' + (i + 1) + ', ' + spaces(free[i]) + ' ledig');
+    const track = document.createElement('div');
+    track.className = 'track';
+    track.innerHTML = '<span>·</span>'.repeat(height);
+    let offset = 0;
+    function park(n, fixed, last) {
+      track.insertAdjacentHTML('beforeend', vehicle(n, false, fixed));
+      const svg = track.lastChild;
+      svg.style.top = (offset / height) * 100 + '%';
+      svg.style.height = (n / height) * 100 + '%';
+      if (last && arrival) svg.classList.add('arrive');
+      offset += n;
+    }
+    if (height - capacity) park(height - capacity, true, false);
+    state.moves.forEach((lane, j) => {
+      if (lane === i) park(v.queue[j], false, j === k - 1);
+    });
+    b.append(track);
+    const label = document.createElement('b');
+    label.textContent = free[i]
+      ? (ok ? '↑ ' : '') + free[i] + ' ledig' + (free[i] === 1 ? '' : 'e')
+      : 'Fullt';
+    b.append(label);
+    b.onclick = () => load(i);
+    $('lanes').append(b);
+  });
+  $('line').replaceChildren();
+  v.queue.slice(k).forEach((n, j) => {
+    const card = document.createElement('div');
+    card.className = 'ticket';
+    card.innerHTML =
+      '<small>' +
+      (j ? 'NR. ' + (j + 1) : 'FØRST') +
+      '</small>' +
+      vehicle(n, j === 0 || v.queue.length - k < 6) +
+      '<div>' +
+      n +
+      '</div>';
+    if (j === 0) card.lastChild.textContent = names[n] + ' · ' + spaces(n);
+    $('line').append(card);
+  });
+  $('guide').textContent = !size
+    ? 'Alle er om bord!'
+    : !free.some((f) => f >= size)
+      ? 'Ikkje nok plass. Angre eller be om hint.'
+      : k === 0 && state.index === 0
+        ? 'Trykk på «4 ledige» for å parkere bussen.'
+        : 'Vel felt for ' +
+          ['', 'bilen', 'varebilen', 'bussen', 'vogntoget'][size] +
+          ' · ' +
+          spaces(size);
+  $('undo').disabled = !k;
+  $('foot').textContent =
+    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.1 · Alfa') +
+    '　·　' +
+    state.done.length +
+    ' av ' +
+    voyages.length +
+    ' turar';
+}
+function load(i) {
+  if (busy) return;
+  const v = level(),
+    size = v.queue[state.moves.length],
+    free = replay(v, state.moves);
+  if (!size) return;
+  if (free[i] < size) {
+    $('guide').textContent = 'Treng ' + spaces(size) + '. Her er det berre ' + free[i] + ' ledige.';
+    return;
+  }
+  state.moves.push(i);
+  save();
+  render(true);
+  busy = true;
+  const ready = state.moves.length === v.queue.length;
+  setTimeout(() => {
+    if (ready) {
+      $('ferry').classList.add('sail');
+      setTimeout(finish, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 840);
+    } else busy = false;
+  }, 320);
+}
+function finish() {
+  busy = false;
+  $('ferry').classList.remove('sail');
+  const i = state.index;
+  if (!state.done.includes(i)) state.done.push(i);
+  save();
+  const next = i + 1 < voyages.length;
+  modal(
+    'I HAMN · ' + level().route[1].toUpperCase(),
+    next ? 'Alle kom med!' : 'Fjorden rundt!',
+    level().queue.length +
+      ' køyretøy om bord. ' +
+      (state.fixes
+        ? 'Du angra ' + state.fixes + ' gong' + (state.fixes > 1 ? 'er.' : '.')
+        : 'Perfekt på første forsøk!'),
+    [
+      ...(next ? [['Neste tur →', () => choose(i + 1)]] : []),
+      ['Spel om att', () => choose(i)],
+      ['Vel tur', openMap],
+    ],
+  );
+}
+dialog.addEventListener('cancel', (e) => {
+  if (state.moves.length === level().queue.length) {
+    e.preventDefault();
+    dialog.close();
+    finish();
+  }
+});
+$('map').onclick = () => {
+  if (!busy) openMap();
+};
+$('help').onclick = () => {
+  if (!busy)
+    modal(
+      'SPELEREGLAR',
+      'Slik lastar du',
+      'Les køen frå venstre. Talet under kvar bil er lengda. Trykk på eit felt med nok ledig plass. Du kan ikkje byte rekkjefølgje. Spar lange felt til bussar og vogntog. Angre så ofte du vil.',
+      [['Tilbake til ferja', () => {}]],
+    );
+};
+$('undo').onclick = () => {
+  if (!busy && state.moves.length) {
+    state.moves.pop();
+    state.fixes++;
+    save();
+    render();
   }
 };
-$('rotate').onclick = () => {
-  turns = (turns + 1) % 4;
-  notice = '';
-  draw();
+$('hint').onclick = () => {
+  if (busy) return;
+  const tip = hint(level(), state.moves);
+  if (tip.undo) {
+    $('guide').textContent = 'Angre ' + tip.undo + ' trekk for å få plass til alle.';
+    return;
+  }
+  render();
+  $('lanes').children[tip.lane].classList.add('tip');
+  $('guide').textContent = 'Vel felt ' + (tip.lane + 1) + ' frå venstre.';
 };
-$('undo').onclick = undo;
-$('menu').onclick = home;
-$('help').onclick = () => help(() => {});
-draw();
-home();
+render();
+intro();

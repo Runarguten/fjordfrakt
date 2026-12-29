@@ -1,32 +1,38 @@
-const { start, place, fit, rotate, shapes, stuck } = require('./rules.js');
+const { voyages, advance, solve, replay, hint } = require('./rules.js');
 const test = require('node:test'),
   assert = require('node:assert/strict');
-test('gold row counts twice', () => {
-  const s = start();
-  const n = place(s, 0, 0, 3);
-  assert.equal(n.units, 2);
-  assert.equal(n.points, 430);
-  assert.ok(n.grid.every((x) => !x));
-  assert.equal(s.moves, 0);
+test('tutorial starts with just one legal choice', () => {
+  assert.equal(advance([4, 2], 3, 1), null);
+  assert.deepEqual(advance([4, 2], 3, 0), [1, 2]);
 });
-test('bounds and collisions', () => {
-  for (const i of [0, 5, 35]) assert.equal(place(start(), 0, 0, i), null);
+test('undo advice returns the shortest rewind', () => {
+  assert.deepEqual(hint(voyages[1], [0, 1, 1]), { undo: 1, lane: 0 });
 });
-test('rotation cycle', () => {
-  for (const a of shapes)
-    assert.deepEqual(rotate(rotate(rotate(rotate(a)))), a);
+test('reject out of bounds and overfull', () => {
+  assert.equal(replay(voyages[0], [2]), null);
+  assert.equal(replay(voyages[0], [0, 0]), null);
 });
-test('cross unloads once per line', () => {
-  const s = start();
-  s.grid.fill(0);
-  for (let i = 1; i < 6; i++) s.grid[i * 6] = 1;
-  s.grid.fill(1, 3, 6);
-  assert.equal(place(s, 0, 0, 0).units, 3);
-});
-test('blocked board', () => {
-  const s = start();
-  s.grid.fill(1);
-  assert.ok(stuck(s));
-  s.grid[0] = s.grid[6] = 0;
-  assert.ok(!stuck(s));
-});
+voyages.forEach((v, i) =>
+  test('voyage ' + (i + 1) + ' has an exact solution', () => {
+    const path = solve(v.lanes, v.queue);
+    assert.ok(path);
+    assert.deepEqual(
+      replay(v, path),
+      v.lanes.map(() => 0),
+    );
+    const seen = new Set();
+    function check(moves) {
+      const free = replay(v, moves);
+      const key = moves.length + '-' + free.join();
+      if (seen.has(key) || moves.length === v.queue.length) return;
+      seen.add(key);
+      const tip = hint(v, moves);
+      const after = moves.slice(0, moves.length - tip.undo).concat(tip.lane);
+      assert.ok(solve(replay(v, after), v.queue.slice(after.length)));
+      free.forEach((n, lane) => {
+        if (n >= v.queue[moves.length]) check([...moves, lane]);
+      });
+    }
+    check([]);
+  }),
+);
