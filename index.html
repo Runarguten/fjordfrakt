@@ -1,0 +1,38 @@
+<!doctype html><html lang="nn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fjordfrakt · Fjordlab</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><small>FJORDLAB　 /　 0.1 ALFA</small><button id="help" aria-label="Spelereglar">?</button></header>
+<section>
+<svg viewBox="0 0 400 156" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f48e79"/><stop offset="1" stop-color="#ffe4a2"/></linearGradient>
+<g id="hut"><path fill="#f06145" d="M0 0v-16l10-8 10 8V0"/><path fill="#ffecc3" d="M4 0v-11h6V0m3-12h4v5h-4"/><path fill="none" stroke="#19334d" stroke-width="3" d="M-2-15 10-25 22-15"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H400V156H0Z"/>
+<circle fill="#fff6b6" cx="298" cy="62" r="39"/>
+<path fill="#aa7380" d="M0 59 48 21 102 65 147 42 223 90 256 67 282 80 354 36 400 56V130H0"/>
+<path fill="#fff2cc" d="M26 39 48 21 74 42 51 33 45 39 46 30M333 50 354 36 379 47 356 43 345 49 351 42"/>
+<path fill="#475579" d="M0 25 106 79 177 102 249 108 336 72 400 29V129H0"/>
+<path fill="#193e54" d="M0 63 80 93 124 119H269L400 70V130H0"/>
+<path fill="#248688" d="M0 116H400V156H0Z"/>
+<path stroke="#ffe39a" stroke-width="2" d="M268 119h61m-41 6h29m-3 9h37m-77 7h36M5 130h50m13 6h35m-47 9h27"/>
+<path fill="#103247" d="M0 109H78L101 124H0m400-15h-60l-17 14h77"/>
+<g id="port"><use href="#hut" x="22" y="111"/><use href="#hut" x="48" y="111"/><use href="#hut" x="356" y="110"/></g>
+<g id="light" transform="translate(380 110)"><path fill="ivory" d="M-8 0 -5-41H5L8 0"/><path fill="#e24d35" d="M-7-19H7V-29H-7M-8-42 0-52 8-42"/><path stroke="#143450" stroke-width="5" d="M-9-35H9"/></g>
+<g transform="translate(118 86)">
+<path fill="#112f48" d="M0 33H156L143 48H15Z"/><path fill="#f75c41" d="M10 43H148L143 49H16Z"/>
+<path fill="#fff3d6" d="M9 33V20H38V9H61V0H98V10H125V20H146V33"/>
+<path stroke="#112f48" stroke-width="6" stroke-dasharray="8 3" d="M19 26H140M46 15H119M66 5H96"/>
+<path stroke="#112f48" stroke-width="2" d="M79 0V-15"/><path fill="#ef5136" d="M78-15H61L78-8"/>
+<path stroke="white" stroke-width="3" d="M-16 49H150M-35 55H50"/>
+</g></svg>
+<h1>Fjordfrakt</h1></section>
+<div class="bar"><b id="route"></b><b id="cargo"></b><b id="score"></b></div>
+<div id="deck"></div>
+<div id="message" role="status"></div>
+<div id="hand"></div>
+<nav><button id="rotate">↻ Snu</button><button id="undo">↶ Angre</button><button id="load">Last om bord</button></nav>
+<footer><button id="menu">Meny</button><span id="best"></span></footer>
+</main>
+<dialog><small>FJORDLAB　 /　 NORDFJORD</small><h2></h2><p></p><div id="actions"></div></dialog>
+<script src="rules.js"></script><script src="app.js"></script></html>
