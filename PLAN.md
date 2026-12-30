@@ -41,3 +41,6 @@ Codex · redesign · START F1–F5. Balanse, farleg gods, stopp, blålys og eiga
 - [x] F5 Tidsprøve med eigne rekordar og separat forsøk.
 
 Codex · redesign · F1–F5 ferdige. 86 testar bestod. Chromium ved 320×568, 390×844 og 1366×768. Testa opplasting av lagra forsøk, hint, angre, tidsavbrot og siger utan endring i vanleg framdrift. Neste steg er B1 på fysisk telefon.
+Codex · redesign · START G1. Gjenskap droppa hinttrykk på tur 73. Kontroller alle turar med uavhengige reglar og gjennom grensesnittet.
+
+- [x] G1 · Codex · redesign · 0.1.4. Retta tapte hinttrykk og namnet på siste stopp. Hint følgjer køen og tilbyr kortaste veg tilbake. 86 testar bestod. Uavhengig kontroll av 40 886 uferdige trekkrekkjer, inkludert 32 412 som krev angring. Alle 78 turane fullførte med hint i Chromium ved 320×568. Feilstart på tur 73 testa med simulert trykk ved 390×844. Tidsprøve og lagring testa ved begge storleikane og 1366×768. Neste steg er B1 på fysisk telefon.

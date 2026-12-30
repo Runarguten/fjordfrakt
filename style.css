@@ -708,3 +708,19 @@ dialog:has(.map) {
     min-height: 21px;
   }
 }
+#rewind {
+  width: 100%;
+  background: #ffce59;
+  color: #103549;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+#lanes .lane.tip {
+  outline: 3px solid #ffda61;
+  outline-offset: -2px;
+  background: #136764;
+}
+#lanes .lane.tip b {
+  background: #ffe07c;
+  color: #062637;
+}

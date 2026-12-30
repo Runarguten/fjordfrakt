@@ -1,4 +1,4 @@
-# Fjordfrakt · 0.1.3 tidleg alfa
+# Fjordfrakt · 0.1.4 tidleg alfa
 
 Parker alle køyretøya i kørekkjefølgje. Trykk på feltet som skal ta imot den første bilen. Talet på knappen viser ledige plassar. Grå bilar er allereie om bord. Spar eit langt felt til bussen. Angre er gratis, og Vis hint finn eit lovleg val eller viser kor langt tilbake du må gå.
 
@@ -27,3 +27,11 @@ Vel tur 49, 55, 61, 67 eller 73 direkte frå kartet. Kvart kapittel har seks tur
 Vel Tidsprøve på startkortet eller i kartet. Avgang etter 30 sekund på tur 1–48 og 60 sekund vidare. Klokka går i bakgrunnen. Angre er lov, hint er av. Beste tid per tur blir lagra lokalt. Tidsprøver endrar ikkje vanlege forsøk, stjerner eller tilgang. Omlasting avbryt tidsprøva.
 
 Køyr `node generate-special.cjs` for å gjenskape kandidatane. Køyr `node --test test.cjs` etter endringar. Plasseringa av tidlegare bilar er del av tilstanden på spesialturane. Same tal ledige plassar kan gi ulike lovlege trekk.
+
+## Hint og kontroll av alle turane
+
+Vis hint følgjer køen til du trykkjer Skjul hint eller byter tur. Etter eit feilval kan du angre akkurat dei trekka som må gjerast om. Du stadfestar sjølv med den gule knappen. Tidsprøva er utan hint.
+
+Køyr `node verify.cjs` for å samanlikne alle lovlege trekkrekkjer med ein eigen modell av dekket. Testen krev at kvart hint fører til ei løysing med færrast mogleg angringar.
+
+Køyr `python verify-ui.py` med Playwright og Chromium installert for å teste eit feilval på tur 73 og spele gjennom alle 78 turane med hint.
