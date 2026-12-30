@@ -1,6 +1,6 @@
-# Fjordfrakt · 0.1.4 tidleg alfa
+# Fjordfrakt · 0.1.5 tidleg alfa
 
-Parker alle køyretøya i kørekkjefølgje. Trykk på feltet som skal ta imot den første bilen. Talet på knappen viser ledige plassar. Grå bilar er allereie om bord. Spar eit langt felt til bussen. Angre er gratis, og Vis hint finn eit lovleg val eller viser kor langt tilbake du må gå.
+Parker alle køyretøya i kørekkjefølgje. Trykk på feltet som skal ta imot den første bilen. Talet på knappen viser ledige plassar. Grå bilar er allereie om bord. Spar eit langt felt til bussen. «Ta tilbake» flyttar den siste bilen fremst i køen, og Vis hint finn eit lovleg val eller viser kor langt tilbake du må gå.
 
 Opne index.html direkte med dei andre filene i same mappe. For ei frittståande utgåve, køyr `node build.cjs` og opne Fjordfrakt.html. Køyr `node --test test.cjs` for å sjekke alle turane.
 
@@ -24,7 +24,7 @@ Vel tur 49, 55, 61, 67 eller 73 direkte frå kartet. Kvart kapittel har seks tur
 - 67–72. Hald eit felt ledig til ambulansen (+) kan køyre heilt fram.
 - 73–78. Kombiner reglane med reservert felt. Kvar tur har berre éi løysing.
 
-Vel Tidsprøve på startkortet eller i kartet. Avgang etter 30 sekund på tur 1–48 og 60 sekund vidare. Klokka går i bakgrunnen. Angre er lov, hint er av. Beste tid per tur blir lagra lokalt. Tidsprøver endrar ikkje vanlege forsøk, stjerner eller tilgang. Omlasting avbryt tidsprøva.
+Vel Tidsprøve på startkortet eller i kartet. Avgang etter 30 sekund på tur 1–48 og 60 sekund vidare. Klokka går i bakgrunnen. Du kan ta bilar tilbake, hint er av. Beste tid per tur blir lagra lokalt. Tidsprøver endrar ikkje vanlege forsøk, stjerner eller tilgang. Omlasting avbryt tidsprøva.
 
 Køyr `node generate-special.cjs` for å gjenskape kandidatane. Køyr `node --test test.cjs` etter endringar. Plasseringa av tidlegare bilar er del av tilstanden på spesialturane. Same tal ledige plassar kan gi ulike lovlege trekk.
 
@@ -35,3 +35,9 @@ Vis hint følgjer køen til du trykkjer Skjul hint eller byter tur. Etter eit fe
 Køyr `node verify.cjs` for å samanlikne alle lovlege trekkrekkjer med ein eigen modell av dekket. Testen krev at kvart hint fører til ei løysing med færrast mogleg angringar.
 
 Køyr `python verify-ui.py` med Playwright og Chromium installert for å teste eit feilval på tur 73 og spele gjennom alle 78 turane med hint.
+
+## Lagra forsøk
+
+Grå bilar merkte «Låst» står fast. Den gule ramma viser siste parkering. Når eit hint krev fleire bilar tilbake, får alle desse gul ramme. Den gule knappen tek dei tilbake samla. «Ta tilbake» flyttar berre den siste. Grøn markering viser feltet du skal parkere i.
+
+Vel «Start turen på nytt» på startkortet for lagra forsøk eller under «?» på ein vanleg tur. Stadfest for å leggje alle dine bilar tilbake i køen. Stjerner, rekordar og fullførte turar blir verande.

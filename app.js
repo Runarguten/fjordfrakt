@@ -102,7 +102,7 @@ function timedMenu() {
     'Rekk du ferja?',
     'Du får ' +
       seconds +
-      ' sekund frå start. Klokka går også i bakgrunnen. Du kan angre, men hint er slått av. Vanleg tur blir lagra separat. ' +
+      ' sekund frå start. Klokka går også i bakgrunnen. Du kan ta bilar tilbake i køen. Hint er slått av. Vanleg tur blir lagra separat. ' +
       (best ? 'Beste tid ' + (best / 1000).toFixed(1) + ' s. ' : '') +
       rules(level()),
     [
@@ -219,7 +219,7 @@ function openMap() {
   modal(
     'NORDFJORD',
     'Vel tur',
-    'Vel første tur i kvar ny gruppe frå 49. ★ krev ein tur utan hint eller angre.',
+    'Vel første tur i kvar ny gruppe frå 49. ★ krev ein tur utan hint og utan å ta bilar tilbake.',
     [
       ...options,
       [
@@ -275,23 +275,53 @@ function choose(i) {
     ]);
   else if (i !== state.index || state.moves.length === level().queue.length) run();
 }
+function restartTour() {
+  modal(
+    'TUR ' + (state.index + 1),
+    'Starte turen på nytt?',
+    'Alle bilane du har parkert på denne turen, går tilbake i køen. Du beheld stjerner, rekordar og fullførte turar.',
+    [
+      ['Hald fram der eg slapp', () => {}],
+      [
+        'Ja, start på nytt',
+        () => {
+          state.moves = [];
+          state.fixes = 0;
+          state.usedHint = guiding = false;
+          lastPark = -Infinity;
+          save();
+          render();
+        },
+      ],
+    ],
+  );
+}
 function intro() {
   const { route, queue } = level();
   if (state.moves.length === queue.length) return finish();
   modal(
     'TUR ' + (state.index + 1) + ' AV ' + voyages.length,
     route.join(' → '),
-    state.index >= 24
-      ? chapters[Math.floor((state.index - 24) / 6)] + ' · ' + rules(level())
-      : state.moves.length
-        ? 'Du har parkert ' + state.moves.length + ' av ' + queue.length + '. Køen ventar.'
-        : !state.index
-          ? 'Få alle tre køyretøya om bord. Bussen står først og treng tre plassar. Trykk på det gule feltet med fire ledige plassar.'
-          : 'Få alle ' +
-            queue.length +
-            ' køyretøya om bord i kørekkjefølgje. Dei grå bilane er allereie parkerte.',
     [
-      [state.moves.length ? 'Hald fram' : 'Start tur ' + (state.index + 1), () => {}],
+      state.moves.length
+        ? 'Lagra forsøk. Du har parkert ' +
+          state.moves.length +
+          ' av ' +
+          queue.length +
+          ' frå køen. «Ta tilbake» flyttar den siste tilbake i køen.'
+        : state.index === 0
+          ? 'Få alle tre om bord. Trykk på «4 ledige» for å parkere bussen. Du kan ta han tilbake i køen med «Ta tilbake».'
+          : 'Få alle ' + queue.length + ' om bord i den rekkjefølgja dei står i køen.',
+      new Set(level().lanes).size > 1 ? 'Grå bilar er låste og skal stå i ro.' : '',
+      state.index >= 24
+        ? chapters[Math.floor((state.index - 24) / 6)] + ' · ' + rules(level())
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    [
+      [state.moves.length ? 'Hald fram der eg slapp' : 'Start tur ' + (state.index + 1), () => {}],
+      ...(state.moves.length ? [['Start turen på nytt', restartTour]] : []),
       ...(state.index < 24 ? [['Prøv utfordringane · Tur 25', () => choose(24)]] : []),
       ...(state.index < 48 ? [['Nye turar · Frå 49', () => choose(48)]] : []),
       ['Tidsprøve', timedMenu],
@@ -346,6 +376,17 @@ function render(arrival = false) {
       const svg = track.lastChild;
       svg.style.top = (offset / height) * 100 + '%';
       svg.style.height = (n / height) * 100 + '%';
+      if (fixed) {
+        const lock = document.createElement('i');
+        lock.className = 'locked';
+        lock.textContent = 'Låst';
+        lock.style.top = ((offset + n / 2) / height) * 100 + '%';
+        track.append(lock);
+        b.setAttribute('aria-label', b.getAttribute('aria-label') + ' Grå bil er låst.');
+      } else {
+        svg.dataset.move = j;
+        if (last && size) svg.classList.add('returning');
+      }
       if (last && arrival) svg.classList.add('arrive');
       if (!fixed && v.special) {
         const text = symbols(v, j);
@@ -436,7 +477,8 @@ function render(arrival = false) {
   $('guide').textContent = !size
     ? 'Alle er om bord!'
     : !free.some((f, i) => step(v, free, k, state.moves.at(-1), i))
-      ? 'Ingen felt passar. Angre eller be om hint.'
+      ? 'Ingen felt passar. ' +
+        (trial ? 'Ta siste bil tilbake i køen.' : 'Trykk på «Ta tilbake» eller «Vis hint».')
       : v.medical === k
         ? 'Ambulanse · Vel eit tomt felt'
         : v.fixed?.[k] != null
@@ -450,9 +492,18 @@ function render(arrival = false) {
                 ' · ' +
                 spaces(size);
   $('undo').disabled = !k || !size;
+  $('undo').textContent = '↶ Ta tilbake';
+  if (k && size) {
+    const from = document.createElement('span');
+    from.textContent =
+      'Felt ' +
+      (state.index >= 24 ? letters[state.moves.at(-1)] : state.moves.at(-1) + 1) +
+      ' → køen';
+    $('undo').append(from);
+  }
   if (guiding && size && !trial) showGuide();
   $('foot').textContent =
-    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.4 · Alfa') +
+    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.5 · Alfa') +
     '　·　' +
     state.done.length +
     ' av ' +
@@ -512,10 +563,10 @@ function finish() {
     level().queue.length +
       ' køyretøy om bord. ' +
       (state.fixes
-        ? 'Du angra ' + state.fixes + ' gong' + (state.fixes > 1 ? 'er.' : '.')
+        ? 'Du tok ' + state.fixes + (state.fixes === 1 ? ' bil' : ' bilar') + ' tilbake i køen.'
         : state.usedHint
           ? 'Prøv utan hint for å få stjerne.'
-          : '★ Utan hint eller angre!'),
+          : '★ Alle på rett plass på første forsøk!'),
     [
       ...(next ? [['Neste tur →', () => choose(i + 1)]] : []),
       ['Spel om att', () => choose(i)],
@@ -544,8 +595,11 @@ $('help').onclick = () => {
       'SPELEREGLAR',
       'Slik lastar du',
       rules(level()) +
-        ' Les køen frå venstre. Talet under kvar bil er lengda. Trykk på eit felt med nok ledig plass. Du kan ikkje byte rekkjefølgje. Spar lange felt til bussar og vogntog. Angre så ofte du vil. ★ krev ein tur utan hint eller angre.',
-      [['Tilbake til ferja', () => {}]],
+        ' Les køen frå venstre. Talet under kvar bil er lengda. Trykk på eit felt med nok ledig plass. Du kan ikkje byte rekkjefølgje. Spar lange felt til bussar og vogntog. Grå bilar er låste. «Ta tilbake» flyttar den sist parkerte bilen tilbake fremst i køen. Den gule ramma viser kva du tek tilbake. ★ krev ein tur utan hint og utan å ta bilar tilbake.',
+      [
+        ['Tilbake til ferja', () => {}],
+        ...(state.moves.length ? [['Start turen på nytt', restartTour]] : []),
+      ],
     );
 };
 $('undo').onclick = () => {
@@ -565,8 +619,14 @@ function showGuide() {
   if (tip.undo) {
     rewind = tip.undo;
     $('guide').textContent =
-      'Køen går ikkje opp. Angre ' + rewind + ' trekk, så vel felt ' + field + '.';
-    $('rewind').textContent = 'Angre ' + rewind + ' trekk og vis feltet';
+      rewind === 1
+        ? 'Flytt bilen med gul ramme tilbake i køen. Vel så felt ' + field + '.'
+        : 'Flytt dei ' + rewind + ' siste tilbake i køen. Vel så felt ' + field + '.';
+    for (const car of $('lanes').querySelectorAll('[data-move]')) {
+      if (+car.dataset.move >= state.moves.length - rewind) car.classList.add('returning');
+    }
+    $('rewind').textContent =
+      rewind === 1 ? '↶ Flytt bilen tilbake i køen' : '↶ Flytt ' + rewind + ' tilbake i køen';
     $('rewind').hidden = false;
     return;
   }

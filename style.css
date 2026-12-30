@@ -194,7 +194,7 @@ header svg {
   box-shadow: none;
 }
 .lane.tip {
-  box-shadow: inset 0 0 0 3px #ffda61;
+  box-shadow: inset 0 0 0 3px #68ffda;
 }
 .lane.tip b {
   background: #ffedac;
@@ -716,11 +716,32 @@ dialog:has(.map) {
   font-size: 14px;
 }
 #lanes .lane.tip {
-  outline: 3px solid #ffda61;
+  outline: 3px solid #68ffda;
   outline-offset: -2px;
   background: #136764;
 }
 #lanes .lane.tip b {
-  background: #ffe07c;
+  background: #68ffda;
   color: #062637;
+}
+.track .locked {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #183746;
+  color: white;
+  border-radius: 6px;
+  font: 800 11px/18px system-ui;
+  padding: 0 5px;
+}
+.track svg.returning {
+  outline: 2px solid #ffda61;
+  outline-offset: -2px;
+  border-radius: 9px;
+  background: #ffda611c;
+}
+#undo span {
+  display: block;
+  font-size: 12px;
+  color: #ffda61;
 }
