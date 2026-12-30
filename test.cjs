@@ -17,13 +17,15 @@ voyages.forEach((v, i) =>
     const path = solve(v);
     assert.ok(path);
     assert.deepEqual(
-      replay(v, path),
+      [...replay(v, path)],
       v.lanes.map(() => 0),
     );
     const seen = new Set();
     function check(moves) {
       const free = replay(v, moves);
-      const key = moves.length + '-' + free.join() + '-' + moves.at(-1);
+      const key = v.special
+        ? moves.join(',')
+        : moves.length + '-' + free.join() + '-' + moves.at(-1);
       if (seen.has(key) || moves.length === v.queue.length) return;
       seen.add(key);
       const tip = hint(v, moves);
@@ -44,12 +46,37 @@ function paths(v, f = v.lanes, k = 0, last = -1) {
   }, 0);
 }
 test('all final voyages have exactly one winning sequence', () => {
-  assert.equal(voyages.length, 48);
-  for (const v of voyages.slice(42)) assert.equal(paths(v), 1);
+  assert.equal(voyages.length, 78);
+  for (const v of [...voyages.slice(42, 48), ...voyages.slice(72)]) assert.equal(paths(v), 1);
 });
 test('the three restrictions apply even if room remains', () => {
   const v = { lanes: [4, 4], queue: [3, 2], limits: [2, 4], fixed: { 1: 0 }, swap: true };
   assert.equal(step(v, v.lanes, 0, -1, 0), null);
   assert.equal(step(v, v.lanes, 1, -1, 1), null);
   assert.equal(step(v, v.lanes, 1, 0, 0), null);
+});
+test('weights must stay within limit and finish level', () => {
+  const v = {
+    special: true,
+    lanes: [1, 1, 1, 1],
+    queue: [1, 1, 1, 1],
+    weights: [3, 3, 2, 2],
+    limit: 5,
+  };
+  assert.equal(replay(v, [0, 1]), null);
+  assert.ok(replay(v, [0, 2, 1, 3]));
+  assert.equal(replay({ ...v, weights: [3, 3, 2, 1] }, [0, 2, 1, 3]), null);
+});
+test('hazard only forbids adjacent overlapping rows', () => {
+  const v = { special: true, lanes: [3, 3, 3], queue: [1, 1, 1], danger: [0, 2] };
+  assert.equal(replay(v, [0, 2, 1]), null);
+  assert.ok(replay(v, [0, 1, 1]));
+  assert.ok(replay(v, [0, 0, 2]));
+});
+test('ambulance needs an empty lane, stops unload from bow', () => {
+  const v = { special: true, lanes: [4, 4], queue: [1, 2], medical: 1 };
+  assert.equal(replay(v, [0, 0]), null);
+  assert.ok(replay(v, [0, 1]));
+  assert.equal(replay({ ...v, medical: null, stops: [2, 1] }, [1, 1]), null);
+  assert.ok(replay({ ...v, medical: null, stops: [1, 2] }, [1, 1]));
 });

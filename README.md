@@ -1,4 +1,4 @@
-# Fjordfrakt · 0.1.2 tidleg alfa
+# Fjordfrakt · 0.1.3 tidleg alfa
 
 Parker alle køyretøya i kørekkjefølgje. Trykk på feltet som skal ta imot den første bilen. Talet på knappen viser ledige plassar. Grå bilar er allereie om bord. Spar eit langt felt til bussen. Angre er gratis, og Vis hint finn eit lovleg val eller viser kor langt tilbake du må gå.
 
@@ -6,10 +6,24 @@ Opne index.html direkte med dei andre filene i same mappe. For ei frittståande 
 
 ## Vidare arbeid
 
-Les AGENTS.md og PLAN.md først. rules.js inneheld dei 48 turane og løysaren. app.js styrer grensesnitt og lokal lagring. Motivet er teikna i index.html og style.css. Den nye speleforma har eigen lagringsnøkkel. Poeng og kai frå kasseprototypen blir verande i den gamle lagringa. Originalen ligg i Git ved f0736d8.
+Les AGENTS.md og PLAN.md først. rules.js inneheld dei 78 turane og løysaren. app.js styrer grensesnitt og lokal lagring. Motivet er teikna i index.html og style.css. Den nye speleforma har eigen lagringsnøkkel. Poeng og kai frå kasseprototypen blir verande i den gamle lagringa. Originalen ligg i Git ved f0736d8.
 
 ## Utfordringar
 
 Tur 25 kan startast direkte. Tur 25–30 krev at bilar med bokstav kjem til rett felt. Tur 31–36 legg til felt med maks lengd 2. Tur 37–42 lærer deg å veksle felt. Tur 43–48 kombinerer alle reglane og har éi løysing kvar. Fullfør utan hint og angre for stjerne. Tidlegare turar og lagringar er bevarte.
 
 Køyr `node generate.cjs` for å gjenskape kandidatane for tur 25–48. Generatoren samanliknar vinnande sekvensar med alle avslutta sekvensar innanfor kvar regelgruppe. Denne sorteringa er ikkje ei måling av kor vanskeleg det er for menneske.
+
+## Kapteinsprøver og tid
+
+Vel tur 49, 55, 61, 67 eller 73 direkte frå kartet. Kvart kapittel har seks turar. Dette er forenkla spelereglar.
+
+- 49–54. Vekta på A+B og C+D kan skilje med høgst fem tonn under lasting. Siste bil må gi lik vekt.
+- 55–60. To bilar med ! kan ikkje overlappe i lengderetninga i nabofelt.
+- 61–66. Køyr av frå baugen. S1 til Husevågøy må stå før S2 til Oldeide i same felt.
+- 67–72. Hald eit felt ledig til ambulansen (+) kan køyre heilt fram.
+- 73–78. Kombiner reglane med reservert felt. Kvar tur har berre éi løysing.
+
+Vel Tidsprøve på startkortet eller i kartet. Avgang etter 30 sekund på tur 1–48 og 60 sekund vidare. Klokka går i bakgrunnen. Angre er lov, hint er av. Beste tid per tur blir lagra lokalt. Tidsprøver endrar ikkje vanlege forsøk, stjerner eller tilgang. Omlasting avbryt tidsprøva.
+
+Køyr `node generate-special.cjs` for å gjenskape kandidatane. Køyr `node --test test.cjs` etter endringar. Plasseringa av tidlegare bilar er del av tilstanden på spesialturane. Same tal ledige plassar kan gi ulike lovlege trekk.

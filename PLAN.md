@@ -30,3 +30,14 @@ Codex · redesign · START D1. Ny spelkjerne med bilkø, ferjedekk og avgangar. 
 Codex · redesign · D1 og D2 verifiserte. 27 regeltestar og Chromium ved 320×568, 390×844 og 1366×768. Neste steg er fysisk speltest B1.
 Codex · redesign · START E1 · Vanskegrad og nye turar med eigne reglar.
 Codex · redesign · E1 ferdig. [x] 24 ekstraturar med tre reglar og stjerner. [x] 53 regeltestar. [x] Hint, angre, omlasting og meny i Chromium ved 320×568, 390×844 og 1366×768. Tur 48 fullført på 320×568. Neste steg er fysisk speltest.
+Codex · redesign · START F1–F5. Balanse, farleg gods, stopp, blålys og eiga tidsprøve.
+
+## 0.1.3 · Kapteinsprøver
+
+- [x] F1 Vektbalanse med mål for kvar side under lasting og ved avgang.
+- [x] F2 Farleg gods med kontroll av overlapp i nabofelt.
+- [x] F3 To stopp med lossing i rekkjefølgje.
+- [x] F4 Fri veg til baugen for ambulansen.
+- [x] F5 Tidsprøve med eigne rekordar og separat forsøk.
+
+Codex · redesign · F1–F5 ferdige. 86 testar bestod. Chromium ved 320×568, 390×844 og 1366×768. Testa opplasting av lagra forsøk, hint, angre, tidsavbrot og siger utan endring i vanleg framdrift. Neste steg er B1 på fysisk telefon.

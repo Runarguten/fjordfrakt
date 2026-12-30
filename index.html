@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="style.css"></head>
 <body>
 <main>
-<header><button id="map" aria-label="Vel tur"><svg viewBox="0 0 24 24"><path d="M3 5 9 3 15 5 21 3V19L15 21 9 19 3 21ZM9 3V19M15 5V21"/></svg></button><div><small>FJORDLAB</small><h1>Fjordfrakt</h1></div><button id="help" aria-label="Slik spelar du">?</button></header>
+<header><button id="map" aria-label="Vel tur"><svg viewBox="0 0 24 24"><path d="M3 5 9 3 15 5 21 3V19L15 21 9 19 3 21ZM9 3V19M15 5V21"/></svg></button><div><small>FJORDLAB</small><h1>Fjordfrakt</h1><strong id="clock" hidden></strong></div><button id="help" aria-label="Slik spelar du">?</button></header>
 <section id="view">
 <svg class="coast" viewBox="0 0 420 110" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#84dfeb"/><stop offset="1" stop-color="#ffdf9a"/></linearGradient>
@@ -28,7 +28,7 @@
 <div id="lanes"></div><div class="ramp"></div>
 </div></div>
 </section>
-<aside><strong id="guide" role="status"></strong><div id="line"></div></aside>
+<aside><div id="brief"></div><strong id="guide" role="status"></strong><div id="line"></div></aside>
 <nav><button id="undo">↶　Angre</button><button id="hint">Vis hint</button></nav>
 <footer id="foot"></footer>
 </main>

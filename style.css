@@ -509,3 +509,202 @@ dialog:has(.map) {
     gap: 6px;
   }
 }
+#clock {
+  font-size: 21px;
+  color: #ffda84;
+  font-variant-numeric: tabular-nums;
+}
+#clock.urgent {
+  color: #ff9b87;
+}
+#brief:not(:empty) {
+  color: #15645f;
+  white-space: pre-wrap;
+  font-size: 12px;
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+.balance .bridge i {
+  display: none;
+}
+.balance .bridge {
+  justify-content: space-around;
+  font-size: 12px;
+}
+.balance #lanes .lane:nth-child(2) {
+  margin-right: 4px;
+  box-shadow: 4px 0 #ffda84;
+}
+.cargo {
+  font-style: normal;
+  font-weight: 900;
+  color: white;
+  background: #a83226;
+  border-radius: 5px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.track .cargo {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 3px;
+  white-space: nowrap;
+}
+.special #line {
+  align-items: stretch;
+  gap: 3px;
+  overflow: visible;
+}
+.special .ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 3px 0;
+  font-size: 13px;
+}
+.special .ticket:first-child {
+  min-width: 76px;
+  font-size: 11px;
+}
+.special .ticket:not(:first-child) small {
+  display: none;
+}
+.special .ticket:first-child small {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  font-size: 9px;
+}
+.special .ticket:first-child em {
+  align-self: flex-end;
+}
+.special #line .ticket svg {
+  height: 34px;
+  margin: 1px 0;
+}
+.ticket em {
+  font-size: 12px;
+  line-height: 17px;
+  width: 100%;
+  white-space: nowrap;
+}
+.ticket:first-child em {
+  width: auto;
+  padding: 0 3px;
+}
+.ticket.medic em {
+  background: #1b5fa6;
+}
+.special .ticket strong {
+  color: #085f59;
+  font-size: 12px;
+  background: #b8efde;
+  width: 100%;
+  border-radius: 4px;
+}
+.special .ticket b {
+  top: 21px;
+  right: -1px;
+}
+.special .ticket:first-child b {
+  top: 2px;
+}
+.special .ticket:first-child:has(b) small {
+  visibility: hidden;
+}
+.special .ticket:first-child:has(b) em {
+  align-self: flex-start;
+}
+.exit {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exit {
+    animation: unload 0.76s ease-in both;
+  }
+  @keyframes unload {
+    from {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateY(-320px);
+      opacity: 0;
+    }
+  }
+}
+@media (max-height: 740px) {
+  .special #line .ticket svg {
+    height: 25px;
+  }
+  .special #brief {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .special #sea {
+    height: clamp(225px, 39svh, 285px);
+  }
+  .special footer {
+    padding: 3px;
+  }
+}
+#choices.map .hurry {
+  grid-column: 1/-1;
+}
+.track .medic {
+  background: #175286;
+}
+.ticket.stop em,
+.track .stop {
+  background: #38466a;
+}
+.ticket em {
+  font-size: 11px;
+}
+.special .ticket:first-child {
+  min-width: 70px;
+}
+.special .ticket:first-child small {
+  font-size: 8px;
+  letter-spacing: 0;
+}
+.special .ticket:first-child div {
+  line-height: 1.12;
+  min-height: 25px;
+  display: grid;
+  align-content: center;
+}
+.special .ticket:not(:first-child) {
+  min-width: 22px;
+}
+.special #brief {
+  white-space: normal;
+}
+@media (min-height: 741px) {
+  .special #sea {
+    height: clamp(280px, 41svh, 440px);
+  }
+}
+@media (max-height: 620px) {
+  .special .coast {
+    height: 44px;
+  }
+  .special #route {
+    padding: 4px 10px;
+  }
+  .special #sea {
+    height: 218px;
+  }
+  .special #brief {
+    font-size: 10px;
+  }
+  .special aside {
+    padding: 6px;
+    margin: 0 7px;
+  }
+  .special .ticket:first-child div {
+    min-height: 21px;
+  }
+}

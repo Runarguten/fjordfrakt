@@ -57,9 +57,25 @@ try {
     state = old;
 } catch {}
 const letters = 'ABCD';
-const chapters = ['Reserverte felt', 'Korte felt', 'Veksellasting', 'Meisterprøva'];
+const chapters = [
+  'Reserverte felt',
+  'Korte felt',
+  'Veksellasting',
+  'Meisterprøva',
+  'Vektbalanse',
+  'Farleg gods',
+  'To stopp',
+  'Blålys',
+  'Kapteinsprøva',
+];
 function rules(v) {
   return [
+    v.weights
+      ? 'A+B og C+D skal vege like mykje ved avgang. Under lasting er grensa 5 t skilnad.'
+      : '',
+    v.danger ? 'Køyretøy merkte ! kan ikkje stå side om side i nabofelt, heller ikkje delvis.' : '',
+    v.stops ? 'Utgang framme. I kvart felt skal S1 til Husevågøy stå framfor S2 til Oldeide.' : '',
+    v.medical != null ? 'Hald eit heilt felt tomt til ambulansen + kjem. Han skal stå fremst.' : '',
     v.fixed ? 'Bokstaven på ein billett viser kva felt bilen må bruke. Spar plass til han.' : '',
     v.limits ? 'Maks 2 betyr at berre bil og varebil får køyre inn der.' : '',
     v.swap ? 'Byt felt etter kvar bil. Feltet du nett brukte, er stengt i eitt trekk.' : '',
@@ -72,7 +88,97 @@ state.usedHint = !!state.usedHint;
 const level = () => voyages[state.index];
 let busy = false,
   offline = false;
+// Timed attempts are deliberately isolated from the saved campaign.
+let trial = null;
+function timedMenu() {
+  const i = state.index,
+    seconds = level().special ? 60 : 30;
+  const best = state.times?.[i];
+  modal(
+    'TIDSPRØVE · TUR ' + (i + 1),
+    'Rekk du ferja?',
+    'Du får ' +
+      seconds +
+      ' sekund frå start. Klokka går også i bakgrunnen. Du kan angre, men hint er slått av. Vanleg tur blir lagra separat. ' +
+      (best ? 'Beste tid ' + (best / 1000).toFixed(1) + ' s. ' : '') +
+      rules(level()),
+    [
+      ['Start · ' + seconds + ' s', () => startTimed(seconds)],
+      ['Tilbake', intro],
+    ],
+  );
+}
+function startTimed(seconds) {
+  const start = Date.now();
+  trial = { campaign: state, start, end: start + seconds * 1000 };
+  state = { ...state, moves: [], fixes: 0, usedHint: false };
+  render();
+  tick();
+}
+function tick() {
+  if (!trial || trial.elapsed != null) return false;
+  const left = Math.ceil((trial.end - Date.now()) / 1000);
+  $('clock').textContent = 'Avgang om ' + Math.max(0, left) + ' s';
+  $('clock').classList.toggle('urgent', left <= 10);
+  if (left > 0) return false;
+  if (!busy) endTimed(false);
+  return true;
+}
+function endTimed(win) {
+  const { campaign, elapsed } = trial;
+  trial = null;
+  state = campaign;
+  if (win) {
+    state.times ??= {};
+    state.times[state.index] = Math.min(state.times[state.index] ?? Infinity, elapsed);
+    save();
+  }
+  render();
+  modal(
+    'TIDSPRØVE · TUR ' + (state.index + 1),
+    win ? 'Du rakk ferja!' : 'Ferja har gått',
+    win
+      ? 'Tid ' +
+          (elapsed / 1000).toFixed(1) +
+          ' s · Rekord ' +
+          (state.times[state.index] / 1000).toFixed(1) +
+          ' s.'
+      : 'Prøv ein ny avgang eller hald fram utan klokke.',
+    [
+      ['Ny tidsprøve', timedMenu],
+      ['Vanleg tur', intro],
+    ],
+  );
+}
+setInterval(() => {
+  if (trial) tick();
+}, 150);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) tick();
+});
+
+function symbols(v, j) {
+  return [
+    v.danger?.includes(j) ? '!' : '',
+    v.medical === j ? '+' : '',
+    v.stops ? ['', 'S1', 'S2'][v.stops[j]] : '',
+  ].join('');
+}
+function guideFor(v, free) {
+  if (!v.special) return '';
+  const a = [];
+  if (v.weights) {
+    const [l, r] = weights(free);
+    a.push('A+B ' + l + ' t  ↔  C+D ' + r + ' t  ·  Maks avvik ' + v.limit + ' t');
+  }
+  if (v.stops) a.push('S1 Husevågøy  ·  S2 Oldeide');
+  if (v.danger) a.push('! Farleg gods');
+  if (v.medical != null) a.push('+ Ambulanse');
+  return a.join('  ·  ');
+}
+
 function save() {
+  if (trial) return;
   try {
     localStorage.setItem(key, JSON.stringify(state));
   } catch {
@@ -97,16 +203,19 @@ function modal(tag, title, body, items, map = false) {
     area.append(b);
   }
   dialog.showModal();
+  dialog.scrollTop = 0;
 }
 function openMap() {
   const options = voyages.map((v, i) => [
     i + 1 + (state.gold.includes(i) ? ' ★' : state.done.includes(i) ? ' ✓' : ''),
-    i === 0 || i === 24 || state.done.includes(i - 1) ? () => choose(i) : null,
+    i === 0 || i === 24 || (i >= 48 && i % 6 === 0) || state.done.includes(i - 1)
+      ? () => choose(i)
+      : null,
   ]);
   modal(
     'NORDFJORD',
     'Vel tur',
-    'Start på tur 1 eller 25. ★ krev ein tur utan hint eller angre.',
+    'Vel første tur i kvar ny gruppe frå 49. ★ krev ein tur utan hint eller angre.',
     [
       ...options,
       [
@@ -126,11 +235,20 @@ function openMap() {
     [30, chapters[1]],
     [36, chapters[2]],
     [42, chapters[3]],
+    ...chapters.slice(4).map((c, i) => [48 + i * 6, c]),
   ]) {
     const h = document.createElement('strong');
     h.textContent = name;
     grid.insertBefore(h, buttons[i]);
   }
+  const hurry = document.createElement('button');
+  hurry.textContent = 'Tidsprøve · Tur ' + (state.index + 1);
+  hurry.className = 'hurry';
+  hurry.onclick = () => {
+    dialog.close();
+    timedMenu();
+  };
+  grid.prepend(hurry);
   buttons[state.index].setAttribute('aria-current', 'step');
   buttons[state.index].scrollIntoView({ block: 'nearest' });
 }
@@ -169,6 +287,8 @@ function intro() {
     [
       [state.moves.length ? 'Hald fram' : 'Start tur ' + (state.index + 1), () => {}],
       ...(state.index < 24 ? [['Prøv utfordringane · Tur 25', () => choose(24)]] : []),
+      ...(state.index < 48 ? [['Nye turar · Frå 49', () => choose(48)]] : []),
+      ['Tidsprøve', timedMenu],
       ['Vel tur', openMap],
     ],
   );
@@ -179,7 +299,17 @@ function render(arrival = false) {
     size = v.queue[k];
   const free = replay(v, state.moves),
     height = Math.max(...v.lanes);
-  $('route').textContent = 'Tur ' + (state.index + 1) + '  ·  ' + v.route.join(' → ');
+  $('brief').textContent = guideFor(v, free);
+  $('clock').hidden = !trial;
+  document.querySelector('h1').hidden = !!trial;
+  $('hint').disabled = !!trial;
+  $('map').disabled = !!trial;
+  $('help').textContent = trial ? '×' : '?';
+  $('help').setAttribute('aria-label', trial ? 'Avslutt tidsprøve' : 'Slik spelar du');
+  document.body.classList.toggle('special', !!v.special);
+  document.body.classList.toggle('balance', !!v.weights);
+  $('route').textContent =
+    'Tur ' + (state.index + 1) + '  ·  ' + (v.stops ? 'Måløy → Oldeide' : v.route.join(' → '));
   $('ferry').style.setProperty('--width', v.lanes.length * 88 + 42 + 'px');
   $('lanes').style.setProperty('--n', height);
   $('lanes').replaceChildren();
@@ -202,17 +332,29 @@ function render(arrival = false) {
     track.className = 'track';
     track.innerHTML = '<span>·</span>'.repeat(height);
     let offset = 0;
-    function park(n, fixed, last) {
+    function park(n, fixed, last, j) {
       track.insertAdjacentHTML('beforeend', vehicle(n, false, fixed));
       const svg = track.lastChild;
       svg.style.top = (offset / height) * 100 + '%';
       svg.style.height = (n / height) * 100 + '%';
       if (last && arrival) svg.classList.add('arrive');
+      if (!fixed && v.special) {
+        const text = symbols(v, j);
+        if (text) {
+          const badge = document.createElement('em');
+          badge.className =
+            'cargo' + (v.medical === j ? ' medic' : v.danger?.includes(j) ? '' : ' stop');
+          badge.textContent = text;
+          badge.style.top = ((offset + n / 2) / height) * 100 + '%';
+          track.append(badge);
+        }
+        svg.dataset.stop = v.stops?.[j] ?? 1;
+      }
       offset += n;
     }
     if (height - capacity) park(height - capacity, true, false);
     state.moves.forEach((lane, j) => {
-      if (lane === i) park(v.queue[j], false, j === k - 1);
+      if (lane === i) park(v.queue[j], false, j === k - 1, j);
     });
     if (state.index >= 24) {
       const top = document.createElement('div');
@@ -250,25 +392,57 @@ function render(arrival = false) {
       badge.setAttribute('aria-label', 'Berre felt ' + letters[reserved]);
       card.append(badge);
     }
+    if (v.special) {
+      const index = j + k;
+      const mark = document.createElement('em');
+      mark.className = 'cargo';
+      mark.textContent = symbols(v, index);
+      if (mark.textContent) card.prepend(mark);
+      if (v.weights) {
+        const mass = document.createElement('strong');
+        mass.textContent = v.weights[index] + 't';
+        card.append(mass);
+      }
+      if (v.medical === index) {
+        card.classList.add('medic');
+        if (!j) card.querySelector('div').textContent = 'Ambulanse · 2';
+      }
+      if (v.stops && !v.danger?.includes(index) && index !== v.medical) card.classList.add('stop');
+      card.setAttribute(
+        'aria-label',
+        [
+          v.medical === index ? 'Ambulanse' : names[n],
+          spaces(n),
+          v.weights ? v.weights[index] + ' tonn' : '',
+          v.danger?.includes(index) ? 'farleg gods' : '',
+          v.stops ? 'stopp ' + v.stops[index] : '',
+          reserved != null ? 'felt ' + letters[reserved] : '',
+        ]
+          .filter(Boolean)
+          .join(', '),
+      );
+    }
     $('line').append(card);
   });
   $('guide').textContent = !size
     ? 'Alle er om bord!'
     : !free.some((f, i) => step(v, free, k, state.moves.at(-1), i))
       ? 'Ingen felt passar. Angre eller be om hint.'
-      : v.fixed?.[k] != null
-        ? 'Køyr til felt ' + letters[v.fixed[k]] + ' · ' + spaces(size)
-        : v.swap && k
-          ? 'Byt felt · ' + spaces(size) + ' · ' + letters[state.moves.at(-1)] + ' ventar'
-          : k === 0 && state.index === 0
-            ? 'Trykk på «4 ledige» for å parkere bussen.'
-            : 'Vel felt for ' +
-              ['', 'bilen', 'varebilen', 'bussen', 'vogntoget'][size] +
-              ' · ' +
-              spaces(size);
+      : v.medical === k
+        ? 'Ambulanse · Vel eit tomt felt'
+        : v.fixed?.[k] != null
+          ? 'Køyr til felt ' + letters[v.fixed[k]] + ' · ' + spaces(size)
+          : v.swap && k
+            ? 'Byt felt · ' + spaces(size) + ' · ' + letters[state.moves.at(-1)] + ' ventar'
+            : k === 0 && state.index === 0
+              ? 'Trykk på «4 ledige» for å parkere bussen.'
+              : 'Vel felt for ' +
+                ['', 'bilen', 'varebilen', 'bussen', 'vogntoget'][size] +
+                ' · ' +
+                spaces(size);
   $('undo').disabled = !k;
   $('foot').textContent =
-    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.2 · Alfa') +
+    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.3 · Alfa') +
     '　·　' +
     state.done.length +
     ' av ' +
@@ -276,7 +450,7 @@ function render(arrival = false) {
     ' turar';
 }
 function load(i) {
-  if (busy) return;
+  if (busy || tick()) return;
   const v = level(),
     size = v.queue[state.moves.length],
     free = replay(v, state.moves);
@@ -286,6 +460,7 @@ function load(i) {
     $('guide').textContent = why;
     return;
   }
+  if (trial && state.moves.length + 1 === v.queue.length) trial.elapsed = Date.now() - trial.start;
   state.moves.push(i);
   save();
   render(true);
@@ -293,14 +468,29 @@ function load(i) {
   const ready = state.moves.length === v.queue.length;
   setTimeout(() => {
     if (ready) {
-      $('ferry').classList.add('sail');
-      setTimeout(finish, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 840);
+      const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800;
+      const sail = () => {
+        $('ferry').classList.add('sail');
+        setTimeout(finish, delay);
+      };
+      if (v.stops) {
+        $('guide').textContent = 'Husevågøy · Første gruppe køyrer av';
+        document.querySelectorAll('[data-stop="1"]').forEach((el) => {
+          el.classList.add('exit');
+          if (el.nextElementSibling?.matches('em')) el.nextElementSibling.hidden = true;
+        });
+        setTimeout(() => {
+          $('guide').textContent = 'Vidare til Oldeide';
+          sail();
+        }, delay);
+      } else sail();
     } else busy = false;
   }, 320);
 }
 function finish() {
   busy = false;
   $('ferry').classList.remove('sail');
+  if (trial) return endTimed(true);
   const i = state.index;
 
   if (!state.fixes && !state.usedHint && !state.gold.includes(i)) state.gold.push(i);
@@ -320,6 +510,7 @@ function finish() {
     [
       ...(next ? [['Neste tur →', () => choose(i + 1)]] : []),
       ['Spel om att', () => choose(i)],
+      ['Tidsprøve', timedMenu],
       ['Vel tur', openMap],
     ],
   );
@@ -335,6 +526,10 @@ $('map').onclick = () => {
   if (!busy) openMap();
 };
 $('help').onclick = () => {
+  if (trial) {
+    if (!busy) endTimed(false);
+    return;
+  }
   if (!busy)
     modal(
       'SPELEREGLAR',
@@ -345,7 +540,7 @@ $('help').onclick = () => {
     );
 };
 $('undo').onclick = () => {
-  if (!busy && state.moves.length) {
+  if (!busy && !tick() && state.moves.length) {
     state.moves.pop();
     state.fixes++;
     save();
