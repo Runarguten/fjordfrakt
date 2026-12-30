@@ -1,9 +1,45 @@
 <!doctype html>
 <html lang="nn">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b3447"><title>Fjordfrakt · Fjordlab</title>
-<link rel="stylesheet" href="style.css?v=016"></head>
+<link rel="stylesheet" href="style.css?v=017"></head>
 <body>
-<main>
+<section id="landing" aria-label="Framside">
+<small>FJORDLAB · NORDFJORD</small>
+<h2 tabindex="-1" id="brand">Fjordfrakt</h2>
+<p>Få alle om bord før ferja går!</p>
+<svg class="panorama" viewBox="0 0 420 110" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="sunrise" x2="0" y2="1"><stop stop-color="#84dfeb"/><stop offset="1" stop-color="#ffdf9a"/></linearGradient>
+<g id="cottage"><path fill="#ea6646" d="M0 0v-13l9-8 9 8V0"/><path fill="#fff2cf" d="M4 0v-10h5V0m3-10h4v5h-4"/><path fill="none" stroke="#163249" stroke-width="3" d="M-2-12 9-22 20-12"/></g></defs>
+<path fill="url(#sunrise)" d="M0 0H420V110H0Z"/>
+<circle cx="335" cy="39" r="24" fill="#fff5b5"/>
+<path fill="#6da7ae" d="M0 68 72 23 124 61 169 39 219 71 284 26 330 61 420 17V93H0"/>
+<path fill="#fff6de" d="M46 39 72 23 97 41 73 32 62 41 65 33M254 47 284 26 308 44 281 35 272 44 273 37"/>
+<path fill="#39778a" d="M0 17 111 62 177 74 207 89 249 78 305 66 420 28V92H0"/>
+<path fill="#0b5361" d="M0 40 125 92H0M420 49 301 92H420"/>
+<path fill="#067b88" d="M0 89H420V110H0Z"/>
+<path fill="#154653" d="M0 85H75L105 98H0M420 84H359L336 96H420"/>
+<use href="#cottage" x="12" y="89"/><use href="#cottage" x="36" y="89"/><use href="#cottage" x="365" y="89"/>
+<path fill="#fffbdb" d="M390 88 394 57H400L404 88Z"/><path fill="#fb5839" d="M391 75H403V68H391M390 58 397 51 404 58"/>
+<path stroke="#7fd5c6" stroke-width="2" d="M15 102h60m252-2h66m-120 6h51M123 93h57"/>
+<g transform="translate(110 47)">
+<path fill="#173f52" d="M0 37H200L182 55H18Z"/>
+<path fill="#f75c40" d="M10 47H190L182 55H18Z"/>
+<path fill="#fff8db" d="M12 37V21H66L71 9H130L136 21H188V37Z"/>
+<path stroke="#144559" stroke-width="7" stroke-dasharray="10 5" d="M21 29H181M76 16H126"/>
+<path stroke="#144559" stroke-width="2" d="M98 9V-5"/>
+<path fill="#fd6245" d="M98 -5H114L109 0L114 4H98Z"/>
+<path stroke="#92e0ce" stroke-width="2" d="M5 56H197M48 60H158"/>
+</g></svg>
+<div id="port">
+<div id="progressText"></div>
+<progress id="progress" aria-label="Fullførte turar"></progress>
+<button id="play"></button>
+<button id="pick">Vel tur</button>
+<button id="first">Spel frå tur 1</button>
+<button id="race">Tidsprøve</button>
+<small>0.1.7 · ALFA</small>
+</div></section>
+<main hidden>
 <header><button id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 2 22 11M5 9V21H10V14H14V21H19V9"/></svg>Heim</button><div><small>FJORDLAB</small><h1>Fjordfrakt</h1><strong id="clock" hidden></strong></div><div class="tools"><button id="map" aria-label="Vel tur"><svg viewBox="0 0 24 24"><path d="M3 5 9 3 15 5 21 3V19L15 21 9 19 3 21ZM9 3V19M15 5V21"/></svg></button><button id="help" aria-label="Slik spelar du">?</button></div></header>
 <section id="view">
 <svg class="coast" viewBox="0 0 420 110" preserveAspectRatio="none" aria-hidden="true">
@@ -33,5 +69,5 @@
 <footer id="foot"></footer>
 </main>
 <dialog aria-labelledby="title"><small id="tag"></small><h2 id="title"></h2><p></p><div id="choices"></div></dialog>
-<script src="rules.js"></script><script src="app.js?v=016"></script>
+<script src="rules.js"></script><script src="app.js?v=017"></script>
 </body></html>

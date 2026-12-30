@@ -1,4 +1,4 @@
-# Fjordfrakt · 0.1.6 tidleg alfa
+# Fjordfrakt · 0.1.7 tidleg alfa
 
 Parker alle køyretøya i kørekkjefølgje. Trykk på feltet som skal ta imot den første bilen. Talet på knappen viser ledige plassar. Grå bilar er allereie om bord. Spar eit langt felt til bussen. «Ta tilbake» flyttar den siste bilen fremst i køen, og Vis hint finn eit lovleg val eller viser kor langt tilbake du må gå.
 
@@ -44,4 +44,4 @@ Vel «Start turen på nytt» på startkortet for lagra forsøk eller under «?»
 
 ## Heim
 
-Trykk «Heim» øvst til venstre på dekk. Du kan halde fram med same kø, velje tur eller starte på nytt. I tidsprøva må du stadfeste før du går heim. Klokka går fram til du stadfestar.
+Spelet opnar på ei eiga framside. Trykk «Heim» på startkortet eller øvst til venstre på dekk for å kome dit. «Spel frå tur 1» beheld fullførte turar og stjerner. Du kan halde fram med same kø, velje tur eller starte på nytt. I tidsprøva må du stadfeste før du går heim. Klokka går fram til du stadfestar.

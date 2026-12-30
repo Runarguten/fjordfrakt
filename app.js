@@ -107,11 +107,12 @@ function timedMenu() {
       rules(level()),
     [
       ['Start · ' + seconds + ' s', () => startTimed(seconds)],
-      ['Tilbake', intro],
+      ['Tilbake', $('landing').hidden ? intro : home],
     ],
   );
 }
 function startTimed(seconds) {
+  showDeck();
   guiding = false;
   const start = Date.now();
   trial = { campaign: state, start, end: start + seconds * 1000 };
@@ -227,7 +228,7 @@ function openMap() {
       [
         'Tilbake',
         () => {
-          if (state.moves.length === level().queue.length) finish();
+          if ($('landing').hidden && state.moves.length === level().queue.length) finish();
         },
       ],
     ],
@@ -272,10 +273,11 @@ function choose(i) {
   };
   if (state.moves.length && state.moves.length < level().queue.length && i !== state.index)
     modal('BYT TUR', 'Forlate køen?', 'Denne lastinga blir nullstilt. Fullførte turar er trygge.', [
-      ['Hald fram', () => {}],
+      ['Hald fram', showDeck],
       ['Byt tur', run],
     ]);
   else if (i !== state.index || state.moves.length === level().queue.length) run();
+  else intro();
 }
 function home() {
   if (busy || tick()) return;
@@ -299,36 +301,37 @@ function home() {
     );
     return;
   }
+  document.querySelector('main').hidden = true;
+  $('landing').hidden = false;
   const n = state.index + 1;
   const done = state.moves.length === level().queue.length;
   const resume = !done && state.moves.length > 0;
-  modal(
-    'HOVUDMENY',
-    'Fjordfrakt',
-    state.done.length +
-      ' av ' +
-      voyages.length +
-      ' turar fullførte · ' +
-      state.gold.length +
-      ' ★' +
-      (resume
-        ? ' · ' + state.moves.length + ' av ' + level().queue.length + ' parkerte på tur ' + n + '.'
-        : ''),
-    [
-      ...(done && n < voyages.length ? [['Neste tur · ' + (n + 1), () => choose(n)]] : []),
-      [
-        done ? 'Spel tur ' + n + ' om att' : (resume ? 'Hald fram på tur ' : 'Start tur ') + n,
-        () => {
-          if (done) choose(n - 1);
-        },
-      ],
-      ['Vel tur', openMap],
-      ...(resume ? [['Start turen på nytt', restartTour]] : []),
-      ['Tidsprøve', timedMenu],
-      ...(!done ? [['Til startkortet', intro]] : []),
-    ],
-  );
+  $('progressText').textContent =
+    state.done.length + ' av ' + voyages.length + ' turar fullførte · ' + state.gold.length + ' ★';
+  $('progress').max = voyages.length;
+  $('progress').value = state.done.length;
+  $('play').textContent = done
+    ? n < voyages.length
+      ? 'Neste tur · ' + (n + 1)
+      : 'Spel siste tur om att'
+    : (resume ? 'Hald fram på tur ' : 'Start tur ') + n;
+  $('play').onclick = () => {
+    if (done) choose(Math.min(n, voyages.length - 1));
+    else if (resume) showDeck();
+    else intro();
+  };
+  $('first').hidden = state.index === 0;
+  $('brand').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
+function showDeck() {
+  $('landing').hidden = true;
+  document.querySelector('main').hidden = false;
+  window.scrollTo(0, 0);
+}
+$('pick').onclick = openMap;
+$('first').onclick = () => choose(0);
+$('race').onclick = timedMenu;
 $('home').onclick = home;
 function restartTour() {
   modal(
@@ -352,6 +355,7 @@ function restartTour() {
   );
 }
 function intro() {
+  showDeck();
   const { route, queue } = level();
   if (state.moves.length === queue.length) return finish();
   modal(
@@ -559,7 +563,7 @@ function render(arrival = false) {
   }
   if (guiding && size && !trial) showGuide();
   $('foot').textContent =
-    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.6 · Alfa') +
+    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.7 · Alfa') +
     '　·　' +
     state.done.length +
     ' av ' +
@@ -633,6 +637,7 @@ function finish() {
   );
 }
 dialog.addEventListener('cancel', (e) => {
+  if (!$('landing').hidden) return;
   if (state.moves.length === level().queue.length) {
     e.preventDefault();
     dialog.close();
@@ -713,4 +718,4 @@ $('hint').onclick = () => {
   render();
 };
 render();
-intro();
+home();
