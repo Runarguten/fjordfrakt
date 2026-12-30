@@ -129,6 +129,7 @@ function tick() {
   return true;
 }
 function endTimed(win) {
+  if (dialog.open) dialog.close();
   const { campaign, elapsed } = trial;
   trial = null;
   state = campaign;
@@ -151,6 +152,7 @@ function endTimed(win) {
     [
       ['Ny tidsprøve', timedMenu],
       ['Vanleg tur', intro],
+      ['Heim', home],
     ],
   );
 }
@@ -275,6 +277,59 @@ function choose(i) {
     ]);
   else if (i !== state.index || state.moves.length === level().queue.length) run();
 }
+function home() {
+  if (busy || tick()) return;
+  if (trial) {
+    modal(
+      'TIDSPRØVE',
+      'Avslutte tidsprøva?',
+      'Klokka går medan du vel. Den vanlege turen din blir ikkje endra.',
+      [
+        ['Hald fram med tidsprøva', () => {}],
+        [
+          'Avslutt og gå heim',
+          () => {
+            state = trial.campaign;
+            trial = null;
+            render();
+            home();
+          },
+        ],
+      ],
+    );
+    return;
+  }
+  const n = state.index + 1;
+  const done = state.moves.length === level().queue.length;
+  const resume = !done && state.moves.length > 0;
+  modal(
+    'HOVUDMENY',
+    'Fjordfrakt',
+    state.done.length +
+      ' av ' +
+      voyages.length +
+      ' turar fullførte · ' +
+      state.gold.length +
+      ' ★' +
+      (resume
+        ? ' · ' + state.moves.length + ' av ' + level().queue.length + ' parkerte på tur ' + n + '.'
+        : ''),
+    [
+      ...(done && n < voyages.length ? [['Neste tur · ' + (n + 1), () => choose(n)]] : []),
+      [
+        done ? 'Spel tur ' + n + ' om att' : (resume ? 'Hald fram på tur ' : 'Start tur ') + n,
+        () => {
+          if (done) choose(n - 1);
+        },
+      ],
+      ['Vel tur', openMap],
+      ...(resume ? [['Start turen på nytt', restartTour]] : []),
+      ['Tidsprøve', timedMenu],
+      ...(!done ? [['Til startkortet', intro]] : []),
+    ],
+  );
+}
+$('home').onclick = home;
 function restartTour() {
   modal(
     'TUR ' + (state.index + 1),
@@ -326,6 +381,7 @@ function intro() {
       ...(state.index < 48 ? [['Nye turar · Frå 49', () => choose(48)]] : []),
       ['Tidsprøve', timedMenu],
       ['Vel tur', openMap],
+      ['Heim', home],
     ],
   );
 }
@@ -503,7 +559,7 @@ function render(arrival = false) {
   }
   if (guiding && size && !trial) showGuide();
   $('foot').textContent =
-    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.5 · Alfa') +
+    (offline ? 'Lagring utilgjengeleg' : 'Fjordfrakt 0.1.6 · Alfa') +
     '　·　' +
     state.done.length +
     ' av ' +
@@ -570,6 +626,7 @@ function finish() {
     [
       ...(next ? [['Neste tur →', () => choose(i + 1)]] : []),
       ['Spel om att', () => choose(i)],
+      ['Heim', home],
       ['Tidsprøve', timedMenu],
       ['Vel tur', openMap],
     ],

@@ -745,3 +745,43 @@ dialog:has(.map) {
   font-size: 12px;
   color: #ffda61;
 }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #0b3447;
+  padding-inline: 8px;
+}
+main {
+  overflow: clip;
+}
+#home {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  font-size: 15px;
+}
+#home svg {
+  width: 19px;
+}
+.tools {
+  display: flex;
+  gap: 4px;
+}
+.tools button {
+  width: 44px;
+}
+@media (max-width: 380px) {
+  h1 {
+    font-size: 21px;
+  }
+  #clock {
+    font-size: 14px;
+  }
+  #home {
+    width: 74px;
+    font-size: 14px;
+  }
+}

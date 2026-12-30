@@ -48,3 +48,7 @@ Codex · redesign · START G1. Gjenskap droppa hinttrykk på tur 73. Kontroller 
 Codex · redesign · START G2. Skil låste bilar frå lagra parkeringar og vis kva som går tilbake i køen.
 
 - [x] G2 · Codex · redesign · 0.1.5. Låste bilar, lagra forsøk, markering på dekk, «Ta tilbake» og omstart med stadfesting. 86 testar og 40 886 trekkrekkjer kontrollerte. Alle 78 turar fullførte med hint i Chromium. Testa avbrot og omstart av lagra forsøk på tur 73, og tidsprøve ved tre skjermstorleikar. Neste steg er B1 på fysisk telefon.
+
+Codex · redesign · START G3. Synleg Heim-knapp og retur til startmenyen.
+
+- [x] G3 · Codex · redesign · 0.1.6. Fast Heim-knapp og hovudmeny. Retta manglande kartknapp under lokal testing. Stadfesta at tur 73 held på parkeringa etter Heim og avslutta tidsprøve. Alle 78 turane og 86 testar bestod. Mobilvising kontrollert i Chromium. Neste steg er B1 på fysisk telefon.

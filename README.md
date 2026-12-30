@@ -1,4 +1,4 @@
-# Fjordfrakt · 0.1.5 tidleg alfa
+# Fjordfrakt · 0.1.6 tidleg alfa
 
 Parker alle køyretøya i kørekkjefølgje. Trykk på feltet som skal ta imot den første bilen. Talet på knappen viser ledige plassar. Grå bilar er allereie om bord. Spar eit langt felt til bussen. «Ta tilbake» flyttar den siste bilen fremst i køen, og Vis hint finn eit lovleg val eller viser kor langt tilbake du må gå.
 
@@ -41,3 +41,7 @@ Køyr `python verify-ui.py` med Playwright og Chromium installert for å teste e
 Grå bilar merkte «Låst» står fast. Den gule ramma viser siste parkering. Når eit hint krev fleire bilar tilbake, får alle desse gul ramme. Den gule knappen tek dei tilbake samla. «Ta tilbake» flyttar berre den siste. Grøn markering viser feltet du skal parkere i.
 
 Vel «Start turen på nytt» på startkortet for lagra forsøk eller under «?» på ein vanleg tur. Stadfest for å leggje alle dine bilar tilbake i køen. Stjerner, rekordar og fullførte turar blir verande.
+
+## Heim
+
+Trykk «Heim» øvst til venstre på dekk. Du kan halde fram med same kø, velje tur eller starte på nytt. I tidsprøva må du stadfeste før du går heim. Klokka går fram til du stadfestar.
